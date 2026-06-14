@@ -15,8 +15,11 @@ void raise_intr(uint8_t NO, vaddr_t ret_addr) {
   int32_t Gate_lo = vaddr_read(Gate_addr,4)&0xffff;  
   int32_t Gate_hi = vaddr_read(Gate_addr+4,4)&0xffff0000; 
 
+  vaddr_t target_eip = Gate_hi | Gate_lo;
+  cpu.eip = target_eip;
   decoding.jmp_eip=Gate_hi|Gate_lo;
   decoding.is_jmp=true;
+  cpu.eflags &= ~0x00000200u;
 }
 
 void dev_raise_intr() {
