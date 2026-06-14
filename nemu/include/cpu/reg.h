@@ -50,6 +50,7 @@ typedef struct {
 
     uint32_t cr3;         // 控制寄存器 3 (Control Register 3，存放页目录表基地址)
     uint32_t inst_cnt;
+    bool INTR;
 
 } CPU_state;
 

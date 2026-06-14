@@ -72,9 +72,32 @@ void wp_display(){
     wp = wp->next;
   }
 }
-//qwq
-//Why i need add useless code to make the commit updated?
-//again, why i need to add useless code to make the commit updated after a make-run?
+bool check_wp() {
+  WP *wp = head; // 假设你的链表头指针叫 head
+  bool changed = false;
+
+  while (wp != NULL) {
+    bool success;
+    // 重新计算表达式当前的值
+    uint32_t new_value = expr(wp->expr, &success); 
+    
+    if (!success) {
+      printf("Error: Old expression '%s' evaluation failed.\n", wp->expr);
+    }
+    // 如果新值和旧值不相等，说明触发了监视点！
+    else if (new_value != wp->value) {
+      printf("Hit Watchpoint %d: %s\n", wp->NO, wp->expr);
+      printf("Old value: 0x%08x\n", wp->value);
+      printf("New value: 0x%08x\n", new_value);
+      
+      wp->value = new_value; // 更新为最新值
+      changed = true;        // 标记有监视点被触发
+    }
+    wp = wp->next;
+  }
+
+  return changed; // 如果返回 true，主循环 cpu_exec 就会暂停
+}
 /* TODO: Implement the functionality of watchpoint */
 
 
