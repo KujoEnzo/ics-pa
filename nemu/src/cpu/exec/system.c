@@ -67,7 +67,7 @@ make_EHelper(int) {
 }
 
 make_EHelper(iret) {
-  rtl_pop(&t2); 
+  rtl_pop(&cpu.eip); 
   rtl_pop(&cpu.cs);
   rtl_pop(&cpu.eflags);
   decoding.is_jmp = true;
