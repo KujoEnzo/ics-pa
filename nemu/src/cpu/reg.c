@@ -4,7 +4,7 @@
 
 CPU_state cpu;
 
-const char *regsl[] = {"eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"};
+const char *regsl[] = {"eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi", "eflags", "ecs", "idtr", "cr0", "cr3"};
 const char *regsw[] = {"ax", "cx", "dx", "bx", "sp", "bp", "si", "di"};
 const char *regsb[] = {"al", "cl", "dl", "bl", "ah", "ch", "dh", "bh"};
 
@@ -41,5 +41,4 @@ void reg_test() {
 
   assert(eip_sample == cpu.eip);
 }
-//oioi, not everyone have studied assembly
 

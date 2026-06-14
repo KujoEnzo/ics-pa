@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-enum { R_EAX, R_ECX, R_EDX, R_EBX, R_ESP, R_EBP, R_ESI, R_EDI };
-enum { R_AX, R_CX, R_DX, R_BX, R_SP, R_BP, R_SI, R_DI };
+enum { R_EAX, R_ECX, R_EDX, R_EBX, R_ESP, R_EBP, R_ESI, R_EDI, R_EFLAGS};
+enum { R_AX, R_CX, R_DX, R_BX, R_SP, R_BP, R_SI, R_DI, R_FLAGS};
 enum { R_AL, R_CL, R_DL, R_BL, R_AH, R_CH, R_DH, R_BH };
 
 /* TODO: Re-organize the `CPU_state' structure to match the register
@@ -30,32 +30,37 @@ typedef struct {
     };
     vaddr_t eip;
     uint32_t eflags;
+
+    // ======== PA3 新增：系统与保护模式寄存器 ========
+    uint32_t cs;          // 代码段寄存器 (Code Segment)
+    
+    struct {
+        uint32_t base;    // IDT 基地址 (32位)
+        uint16_t limit;   // IDT 界限 (16位)
+    } idtr;               // 中断描述符表寄存器 (Interrupt Descriptor Table Register)
+
+    union {
+        struct {
+            uint32_t PE      : 1;  // 保护模式允许位 (Protection Enable)，第 0 位
+            uint32_t _pad    : 30; // 保留位
+            uint32_t PG      : 1;  // 分页允许位 (Paging)，第 31 位
+        };
+        uint32_t val;
+    } cr0;                // 控制寄存器 0 (Control Register 0)
+
+    uint32_t cr3;         // 控制寄存器 3 (Control Register 3，存放页目录表基地址)
+    uint32_t inst_cnt;
+
 } CPU_state;
 
 extern CPU_state cpu;
-
-#define R_EAX 0
-#define R_ECX 1
-#define R_EDX 2
-#define R_EBX 3
-#define R_ESP 4
-#define R_EBP 5
-#define R_ESI 6
-#define R_EDI 7
 
 static inline int check_reg_index(int index) {
   assert(index >= 0 && index < 8);
   return index;
 }
-// 提供一个访问器，确保译码器永远访问的是同一块物理内存
-static inline rtlreg_t* reg_l(int index) {
-  // 显式指向联合体内部的 ._32 成员，这样返回的指针就是 uint32_t *
-  return &cpu.gpr[check_reg_index(index)]._32;
-}
 
-
-
-
+// 统一使用宏进行寄存器访问，精简代码
 #define reg_l(index) (cpu.gpr[check_reg_index(index)]._32)
 #define reg_w(index) (cpu.gpr[check_reg_index(index)]._16)
 #define reg_b(index) (cpu.gpr[check_reg_index(index) & 0x3]._8[index >> 2])
