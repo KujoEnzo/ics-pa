@@ -72,7 +72,6 @@ make_EHelper(iret) {
   rtl_pop(&cpu.eflags);
   decoding.jmp_eip = t2;
   decoding.is_jmp = 1;
-  print_asm("iret");
 
   print_asm("iret");
 }
