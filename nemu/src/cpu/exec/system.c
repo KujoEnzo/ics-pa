@@ -68,11 +68,10 @@ make_EHelper(int) {
 
 make_EHelper(iret) {
   rtl_pop(&t2);
-  // printf("pop retaddr=%x\n",t2);
   rtl_pop(&cpu.cs);
   rtl_pop(&cpu.eflags);
-  decoding.jmp_eip = t2;
-  decoding.is_jmp = 1;
+  decoding.is_jmp = true;
+  decoding.jmp_eip = cpu.eip;
 
   print_asm("iret");
 }
